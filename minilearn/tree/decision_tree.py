@@ -17,8 +17,8 @@ class _TreeNode:
 
     feature_index: int | None = None
     threshold: float | None = None
-    left: "_TreeNode | None" = None
-    right: "_TreeNode | None" = None
+    left: _TreeNode | None = None
+    right: _TreeNode | None = None
     value: FloatArray | float | None = None
     is_leaf: bool = False
 
@@ -41,8 +41,14 @@ class _BaseDecisionTree:
 
     def _validate_base_parameters(self) -> None:
         if self.max_depth is not None:
-            if isinstance(self.max_depth, bool) or not isinstance(self.max_depth, int) or self.max_depth < 1:
-                raise ValueError(f"max_depth must be a positive integer or None, got {self.max_depth!r}.")
+            if (
+                isinstance(self.max_depth, bool)
+                or not isinstance(self.max_depth, int)
+                or self.max_depth < 1
+            ):
+                raise ValueError(
+                    f"max_depth must be a positive integer or None, got {self.max_depth!r}."
+                )
         if (
             isinstance(self.min_samples_split, bool)
             or not isinstance(self.min_samples_split, int)
@@ -212,7 +218,7 @@ class DecisionTreeClassifier(_BaseDecisionTree):
             is_leaf=False,
         )
 
-    def fit(self, X: ArrayLike, y: ArrayLike) -> "DecisionTreeClassifier":
+    def fit(self, X: ArrayLike, y: ArrayLike) -> DecisionTreeClassifier:
         """Build a decision tree classifier from the training set (X, y)."""
         self._validate_parameters()
         features = validate_X(X).astype(np.float64, copy=False)
@@ -373,7 +379,7 @@ class DecisionTreeRegressor(_BaseDecisionTree):
             is_leaf=False,
         )
 
-    def fit(self, X: ArrayLike, y: ArrayLike) -> "DecisionTreeRegressor":
+    def fit(self, X: ArrayLike, y: ArrayLike) -> DecisionTreeRegressor:
         """Build a decision tree regressor from the training set (X, y)."""
         self._validate_parameters()
         features = validate_X(X).astype(np.float64, copy=False)
@@ -394,7 +400,10 @@ class DecisionTreeRegressor(_BaseDecisionTree):
             raise ValueError(
                 f"X has {features.shape[1]} features, expected {self.n_features_in_}."
             )
-        return np.array([float(self._traverse(row, self.tree_)) for row in features], dtype=np.float64)
+        return np.array(
+            [float(self._traverse(row, self.tree_)) for row in features],
+            dtype=np.float64,
+        )
 
     def score(self, X: ArrayLike, y: ArrayLike) -> float:
         """Return the coefficient of determination R^2 of the prediction."""

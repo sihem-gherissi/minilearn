@@ -68,10 +68,14 @@ class _BaseMLP:
         if (
             not isinstance(self.hidden_layer_sizes, tuple)
             or len(self.hidden_layer_sizes) == 0
-            or any(isinstance(h, bool) or not isinstance(h, int) or h < 1 for h in self.hidden_layer_sizes)
+            or any(
+                isinstance(h, bool) or not isinstance(h, int) or h < 1
+                for h in self.hidden_layer_sizes
+            )
         ):
             raise ValueError(
-                f"hidden_layer_sizes must be a non-empty tuple of positive ints, got {self.hidden_layer_sizes!r}."
+                "hidden_layer_sizes must be a non-empty tuple of positive ints, "
+                f"got {self.hidden_layer_sizes!r}."
             )
         if self.activation not in ("relu", "tanh", "logistic"):
             raise ValueError(
@@ -85,13 +89,24 @@ class _BaseMLP:
             raise ValueError(
                 f"learning_rate_init must be positive, got {self.learning_rate_init!r}."
             )
-        if isinstance(self.max_iter, bool) or not isinstance(self.max_iter, int) or self.max_iter < 1:
+        if (
+            isinstance(self.max_iter, bool)
+            or not isinstance(self.max_iter, int)
+            or self.max_iter < 1
+        ):
             raise ValueError(f"max_iter must be a positive integer, got {self.max_iter!r}.")
         if self.tol < 0.0:
             raise ValueError(f"tol must be non-negative, got {self.tol!r}.")
         if self.batch_size is not None:
-            if isinstance(self.batch_size, bool) or not isinstance(self.batch_size, int) or self.batch_size < 1:
-                raise ValueError(f"batch_size must be a positive integer or None, got {self.batch_size!r}.")
+            if (
+                isinstance(self.batch_size, bool)
+                or not isinstance(self.batch_size, int)
+                or self.batch_size < 1
+            ):
+                raise ValueError(
+                    "batch_size must be a positive integer or None, "
+                    f"got {self.batch_size!r}."
+                )
 
     def _init_weights(
         self,
@@ -100,7 +115,7 @@ class _BaseMLP:
     ) -> tuple[list[FloatArray], list[FloatArray]]:
         coefs: list[FloatArray] = []
         intercepts: list[FloatArray] = []
-        for fan_in, fan_out in zip(layer_sizes[:-1], layer_sizes[1:]):
+        for fan_in, fan_out in zip(layer_sizes[:-1], layer_sizes[1:], strict=True):
             if self.activation == "relu":
                 scale = np.sqrt(2.0 / fan_in)
             else:
@@ -112,7 +127,7 @@ class _BaseMLP:
     def _forward(self, X: FloatArray) -> list[FloatArray]:
         activations: list[FloatArray] = [X]
         a = X
-        for idx, (w, b) in enumerate(zip(self.coefs_, self.intercepts_)):
+        for idx, (w, b) in enumerate(zip(self.coefs_, self.intercepts_, strict=True)):
             z = a @ w + b
             if idx < len(self.coefs_) - 1:
                 a = _activate(z, self.activation)
@@ -133,7 +148,10 @@ class _BaseMLP:
         layer_sizes = [n_features, *self.hidden_layer_sizes, n_outputs]
         self.coefs_, self.intercepts_ = self._init_weights(layer_sizes, rng)
 
-        batch_size = min(n_samples, self.batch_size if self.batch_size is not None else min(200, n_samples))
+        batch_size = min(
+            n_samples,
+            self.batch_size if self.batch_size is not None else min(200, n_samples),
+        )
 
         # Adam state
         m_w = [np.zeros_like(w) for w in self.coefs_]
@@ -148,7 +166,7 @@ class _BaseMLP:
         no_improve = 0
         best_loss = np.inf
 
-        for epoch in range(1, self.max_iter + 1):
+        for _epoch in range(1, self.max_iter + 1):
             perm = rng.permutation(n_samples)
             epoch_loss = 0.0
             for start in range(0, n_samples, batch_size):
@@ -177,7 +195,9 @@ class _BaseMLP:
                 grad_b = [np.empty_like(b) for b in self.intercepts_]
 
                 for layer in range(len(self.coefs_) - 1, -1, -1):
-                    grad_w[layer] = activations[layer].T @ delta + (self.alpha / m) * self.coefs_[layer]
+                    grad_w[layer] = (
+                        activations[layer].T @ delta + (self.alpha / m) * self.coefs_[layer]
+                    )
                     grad_b[layer] = np.sum(delta, axis=0)
                     if layer > 0:
                         delta = (delta @ self.coefs_[layer].T) * _activate_grad(
@@ -198,7 +218,9 @@ class _BaseMLP:
                         vb_hat = v_b[i] / (1.0 - beta2 ** step)
 
                         self.coefs_[i] -= self.learning_rate_init * mw_hat / (np.sqrt(vw_hat) + eps)
-                        self.intercepts_[i] -= self.learning_rate_init * mb_hat / (np.sqrt(vb_hat) + eps)
+                        self.intercepts_[i] -= (
+                            self.learning_rate_init * mb_hat / (np.sqrt(vb_hat) + eps)
+                        )
                 else:
                     for i in range(len(self.coefs_)):
                         self.coefs_[i] -= self.learning_rate_init * grad_w[i]
@@ -218,7 +240,8 @@ class _BaseMLP:
 
         if not converged:
             warnings.warn(
-                f"Stochastic Optimizer: Maximum iterations ({self.max_iter}) reached and optimization has not converged.",
+                f"Stochastic Optimizer: Maximum iterations ({self.max_iter}) reached "
+                "and optimization has not converged.",
                 RuntimeWarning,
                 stacklevel=3,
             )
@@ -231,7 +254,7 @@ class _BaseMLP:
 class MLPClassifier(_BaseMLP):
     """Multi-layer Perceptron classifier trained with backpropagation."""
 
-    def fit(self, X: ArrayLike, y: ArrayLike) -> "MLPClassifier":
+    def fit(self, X: ArrayLike, y: ArrayLike) -> MLPClassifier:
         """Fit the model to data matrix X and target(s) y."""
         self._validate_parameters()
         features = validate_X(X).astype(np.float64, copy=False)
@@ -275,7 +298,7 @@ class MLPClassifier(_BaseMLP):
 class MLPRegressor(_BaseMLP):
     """Multi-layer Perceptron regressor trained with backpropagation."""
 
-    def fit(self, X: ArrayLike, y: ArrayLike) -> "MLPRegressor":
+    def fit(self, X: ArrayLike, y: ArrayLike) -> MLPRegressor:
         """Fit the model to data matrix X and target y."""
         self._validate_parameters()
         features = validate_X(X).astype(np.float64, copy=False)

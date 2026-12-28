@@ -57,7 +57,8 @@ class KMeans:
         self.random_state = random_state
 
     def _validate_parameters(self, n_samples: int) -> None:
-        if isinstance(self.n_clusters, bool) or not isinstance(self.n_clusters, int) or self.n_clusters < 1:
+        if isinstance(self.n_clusters, bool) or not isinstance(self.n_clusters, int) or\
+                 self.n_clusters < 1:
             raise ValueError(f"n_clusters must be a positive integer, got {self.n_clusters!r}.")
         if self.n_clusters > n_samples:
             raise ValueError(
@@ -65,7 +66,8 @@ class KMeans:
             )
         if self.init not in ("k-means++", "random"):
             raise ValueError(f"init must be 'k-means++' or 'random', got {self.init!r}.")
-        if isinstance(self.max_iter, bool) or not isinstance(self.max_iter, int) or self.max_iter < 1:
+        if isinstance(self.max_iter, bool) or not isinstance(self.max_iter, int) or\
+                 self.max_iter < 1:
             raise ValueError(f"max_iter must be a positive integer, got {self.max_iter!r}.")
         if self.tol < 0:
             raise ValueError(f"tol must be non-negative, got {self.tol!r}.")
@@ -103,7 +105,7 @@ class KMeans:
         dist_sq = x_sq + c_sq - 2.0 * (X @ centers.T)
         return np.maximum(dist_sq, 0.0)
 
-    def fit(self, X: ArrayLike, y: ArrayLike | None = None) -> "KMeans":
+    def fit(self, X: ArrayLike, y: ArrayLike | None = None) -> KMeans:
         """Compute k-means clustering.
 
         Parameters
@@ -177,7 +179,8 @@ class KMeans:
         features = validate_X(X).astype(np.float64, copy=False)
         if features.shape[1] != self.n_features_in_:
             raise ValueError(
-                f"X has {features.shape[1]} features, but KMeans is expecting {self.n_features_in_} features."
+                f"X has {features.shape[1]} features, "
+                f"but KMeans is expecting {self.n_features_in_} features."
             )
         dist_sq = self._pairwise_sq_distances(features, self.cluster_centers_)
         return np.argmin(dist_sq, axis=1)
@@ -189,7 +192,8 @@ class KMeans:
         features = validate_X(X).astype(np.float64, copy=False)
         if features.shape[1] != self.n_features_in_:
             raise ValueError(
-                f"X has {features.shape[1]} features, but KMeans is expecting {self.n_features_in_} features."
+                f"X has {features.shape[1]} features, "
+                f"but KMeans is expecting {self.n_features_in_} features."
             )
         return np.sqrt(self._pairwise_sq_distances(features, self.cluster_centers_))
 
@@ -204,7 +208,8 @@ class KMeans:
         features = validate_X(X).astype(np.float64, copy=False)
         if features.shape[1] != self.n_features_in_:
             raise ValueError(
-                f"X has {features.shape[1]} features, but KMeans is expecting {self.n_features_in_} features."
+                f"X has {features.shape[1]} features, "
+                f"but KMeans is expecting {self.n_features_in_} features."
             )
         dist_sq = self._pairwise_sq_distances(features, self.cluster_centers_)
         labels = np.argmin(dist_sq, axis=1)

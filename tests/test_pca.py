@@ -23,7 +23,8 @@ def test_pca_matches_sklearn(correlated_data: np.ndarray, n_components: int | No
 
     sk = SklearnPCA(n_components=n_components).fit(correlated_data)
     np.testing.assert_allclose(pca.explained_variance_, sk.explained_variance_, rtol=1e-6)
-    np.testing.assert_allclose(pca.explained_variance_ratio_, sk.explained_variance_ratio_, rtol=1e-6)
+    np.testing.assert_allclose(
+        pca.explained_variance_ratio_, sk.explained_variance_ratio_, rtol=1e-6)
     np.testing.assert_allclose(np.abs(pca.components_), np.abs(sk.components_), atol=1e-6)
     np.testing.assert_allclose(
         np.abs(pca.transform(correlated_data)),

@@ -54,7 +54,8 @@ class PCA:
         if isinstance(self.n_components, int):
             if self.n_components < 1 or self.n_components > max_components:
                 raise ValueError(
-                    f"n_components={self.n_components} must be between 1 and min(n_samples, n_features)={max_components}."
+                    f"n_components={self.n_components} must be between 1 and "
+                    f"min(n_samples, n_features)={max_components}."
                 )
         elif isinstance(self.n_components, float):
             if not (0.0 < self.n_components < 1.0):
@@ -74,7 +75,7 @@ class PCA:
         vt = vt * signs[:, np.newaxis]
         return u, vt
 
-    def fit(self, X: ArrayLike, y: ArrayLike | None = None) -> "PCA":
+    def fit(self, X: ArrayLike, y: ArrayLike | None = None) -> PCA:
         """Fit the PCA model with X."""
         features = validate_X(X).astype(np.float64, copy=False)
         n_samples, n_features = features.shape
@@ -122,7 +123,8 @@ class PCA:
         features = validate_X(X).astype(np.float64, copy=False)
         if features.shape[1] != self.n_features_in_:
             raise ValueError(
-                f"X has {features.shape[1]} features, but PCA is expecting {self.n_features_in_} features."
+                f"X has {features.shape[1]} features, but PCA is expecting "
+                f"{self.n_features_in_} features."
             )
         return (features - self.mean_) @ self.components_.T
 

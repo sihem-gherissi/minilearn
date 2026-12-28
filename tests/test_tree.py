@@ -2,10 +2,8 @@
 
 import numpy as np
 import pytest
-from sklearn.tree import (
-    DecisionTreeClassifier as SklearnDTC,
-    DecisionTreeRegressor as SklearnDTR,
-)
+from sklearn.tree import DecisionTreeClassifier as SklearnDTC
+from sklearn.tree import DecisionTreeRegressor as SklearnDTR
 
 from minilearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
